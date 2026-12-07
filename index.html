@@ -1,514 +1,251 @@
-﻿<!DOCTYPE html>
-<html lang="zh-CN">
+<!doctype html><html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>按揭贷款计算器</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>浙江汇盈电子有限公司内部投资测算工具集</title>
   <style>
-    * { margin:0; padding:0; box-sizing:border-box; }
-    body {
-      font-family: -apple-system, "Microsoft YaHei", "PingFang SC", sans-serif;
-      background: linear-gradient(160deg, #e8eef3 0%, #d5dce6 50%, #c2cfe0 100%);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 24px;
+    :root {
+      --page-bg: #eef3f8;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #d9e3ee;
+      --surface: #ffffff;
+      --brand: #0f766e;
+      --brand-strong: #0b5f59;
+      --accent: #2563eb;
+      --button-bg: #f8fbfd;
+      --shadow: 0 22px 58px rgba(23, 32, 51, 0.12);
     }
-    .card {
-      background: #fff;
-      border-radius: 20px;
-      box-shadow: 0 8px 40px rgba(0,0,0,0.10), 0 1px 3px rgba(0,0,0,0.06);
-      max-width: 540px;
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(120deg, rgba(15, 118, 110, 0.12), transparent 38%),
+        linear-gradient(300deg, rgba(37, 99, 235, 0.11), transparent 34%),
+        var(--page-bg);
+    }
+
+    main {
+      width: min(1180px, calc(100% - 40px));
+      min-height: 100vh;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 0;
+    }
+
+    .home {
       width: 100%;
       overflow: hidden;
-    }
-    .header {
-      background: linear-gradient(135deg, #1a5276, #2471a3, #2e86c1);
-      color: #fff;
-      padding: 28px 32px 24px;
-      text-align: center;
-    }
-    .header h1 {
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: 2px;
-    }
-    .header p {
-      font-size: 13px;
-      opacity: 0.75;
-      margin-top: 6px;
-    }
-    .body { padding: 28px 32px 20px; }
-    .field { margin-bottom: 20px; }
-    .field label {
-      display: flex;
-      align-items: center;
-      font-size: 14px;
-      font-weight: 600;
-      color: #2c3e50;
-      margin-bottom: 8px;
-    }
-    .field label .icon {
-      width: 28px; height: 28px;
+      border: 1px solid rgba(217, 227, 238, 0.9);
       border-radius: 8px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 14px;
-      margin-right: 10px;
-      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: var(--shadow);
     }
-    .icon-blue  { background: #d6eaf8; color: #2471a3; }
-    .icon-green { background: #d5f5e3; color: #1e8449; }
-    .icon-orange{ background: #fdebd0; color: #d35400; }
-    .icon-purple{ background: #e8daef; color: #7d3c98; }
-    .field input[type=number], .field select {
-      width: 100%;
-      padding: 12px 14px;
-      border: 2px solid #e4eaef;
-      border-radius: 10px;
-      font-size: 16px;
-      outline: none;
-      transition: border-color .2s, box-shadow .2s;
-      background: #fafbfc;
-      color: #2c3e50;
+
+    .masthead {
+      position: relative;
+      padding: 48px 56px 38px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(135deg, #ffffff 0%, #f5faf9 52%, #eef6ff 100%);
+      text-align: center;
     }
-    .field input:focus, .field select:focus {
-      border-color: #2471a3;
-      box-shadow: 0 0 0 3px rgba(36,113,163,0.10);
-      background: #fff;
-    }
-    .range-row {
-      display: flex;
+
+    .label {
+      display: inline-flex;
       align-items: center;
-      gap: 12px;
-    }
-    .range-row input[type=range] {
-      flex: 1;
-      -webkit-appearance: none;
-      height: 6px;
-      border-radius: 3px;
-      background: linear-gradient(90deg, #2471a3, #2e86c1);
-      outline: none;
-    }
-    .range-row input[type=range]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 22px; height: 22px;
-      border-radius: 50%;
-      background: #2471a3;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(36,113,163,0.35);
-    }
-    .range-val {
-      min-width: 56px;
-      text-align: center;
-      font-size: 20px;
-      font-weight: 700;
-      color: #1a5276;
-      background: #d6eaf8;
-      padding: 6px 10px;
-      border-radius: 8px;
-    }
-    .method-row {
-      display: flex;
-      gap: 10px;
-    }
-    .method-btn {
-      flex: 1;
-      padding: 10px;
-      border: 2px solid #e4eaef;
-      border-radius: 10px;
-      text-align: center;
+      min-height: 32px;
+      padding: 6px 14px;
+      border: 1px solid rgba(15, 118, 110, 0.18);
+      border-radius: 999px;
+      color: var(--brand-strong);
+      background: rgba(15, 118, 110, 0.08);
       font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all .2s;
-      background: #fafbfc;
-      color: #5a6d7d;
+      font-weight: 700;
+      line-height: 1.4;
     }
-    .method-btn.active {
-      border-color: #2471a3;
-      background: #d6eaf8;
-      color: #1a5276;
+
+    h1 {
+      max-width: 920px;
+      margin: 18px auto 0;
+      text-align: center;
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.22;
+      font-weight: 800;
+      letter-spacing: 0;
     }
-    .method-btn:hover:not(.active) {
-      border-color: #a9cce3;
-      background: #f0f7fa;
-    }
-    .calc-btn {
-      display: block;
-      width: 100%;
-      padding: 14px;
-      margin-top: 24px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #1a5276, #2471a3);
-      color: #fff;
+
+    .subtitle {
+      max-width: 620px;
+      margin: 18px auto 0;
+      color: var(--muted);
+      text-align: center;
       font-size: 17px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      cursor: pointer;
-      transition: opacity .2s, transform .1s;
+      line-height: 1.7;
     }
-    .calc-btn:hover { opacity: 0.92; }
-    .calc-btn:active { transform: scale(0.985); }
 
-    /* ---- Result Panel ---- */
-    .result-panel {
-      display: none;
-      padding: 0 32px 28px;
-    }
-    .result-panel.show { display: block; }
-    .result-divider {
-      height: 1px;
-      background: linear-gradient(90deg, transparent, #d5dce6, transparent);
-      margin-bottom: 20px;
-    }
-    .result-title {
-      text-align: center;
-      font-size: 16px;
-      font-weight: 700;
-      color: #1a5276;
-      margin-bottom: 18px;
-    }
-    .summary-cards {
+    .content { padding: 42px 56px 52px; }
+
+    .tool-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 18px;
     }
-    .s-card {
-      background: linear-gradient(135deg, #f7f9fb, #edf2f7);
-      border-radius: 12px;
-      padding: 14px 16px;
-      border: 1px solid #e1e8ef;
-    }
-    .s-card .sl { font-size: 12px; color: #6b7d8d; margin-bottom: 4px; }
-    .s-card .sv { font-size: 20px; font-weight: 700; color: #1a5276; }
-    .s-card .sv small { font-size: 13px; font-weight: 400; color: #6b7d8d; }
-    .s-card.highlight {
-      background: linear-gradient(135deg, #fef9e7, #fdebd0);
-      border-color: #f9e79f;
-    }
-    .s-card.highlight .sv { color: #b7950b; }
-    .s-card.highlight2 {
-      background: linear-gradient(135deg, #fdedec, #fadbd8);
-      border-color: #f5b7b1;
-    }
-    .s-card.highlight2 .sv { color: #c0392b; }
 
-    /* Donut chart */
-    .chart-row {
+    .tool-button {
+      position: relative;
       display: flex;
+      min-height: 112px;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      background: var(--button-bg);
+      text-decoration: none;
+      box-shadow: 0 8px 20px rgba(23, 32, 51, 0.05);
+      transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .tool-button::after {
+      content: "";
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      width: 10px;
+      height: 10px;
+      border-top: 2px solid currentColor;
+      border-right: 2px solid currentColor;
+      opacity: 0.45;
+      transform: rotate(45deg);
+    }
+
+    .tool-button:hover,
+    .tool-button:focus-visible {
+      border-color: rgba(15, 118, 110, 0.4);
+      background: #ffffff;
+      box-shadow: 0 16px 34px rgba(15, 118, 110, 0.16);
+      transform: translateY(-3px);
+    }
+
+    .tool-button:focus-visible {
+      outline: 3px solid rgba(37, 99, 235, 0.2);
+      outline-offset: 3px;
+    }
+
+    .tool-index {
+      display: inline-flex;
+      width: 34px;
+      height: 34px;
       align-items: center;
       justify-content: center;
-      gap: 24px;
-      margin-bottom: 16px;
-    }
-    .donut-wrap {
-      width: 130px; height: 130px;
-      position: relative;
-    }
-    .donut-wrap svg { width: 130px; height: 130px; }
-    .donut-center {
-      position: absolute;
-      top: 50%; left: 50%;
-      transform: translate(-50%,-50%);
-      text-align: center;
-      font-size: 13px;
-      color: #6b7d8d;
-    }
-    .donut-center strong { display: block; font-size: 16px; color: #1a5276; }
-    .legend { font-size: 13px; color: #5a6d7d; }
-    .legend-item { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-    .legend-dot {
-      width: 10px; height: 10px;
       border-radius: 50%;
-      flex-shrink: 0;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--brand), var(--accent));
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
     }
 
-    /* Table */
-    .tbl-toggle {
-      text-align: center;
+    .tool-name {
+      padding-right: 18px;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.35;
     }
-    .tbl-toggle button {
-      background: none;
-      border: 2px solid #d5dce6;
-      border-radius: 10px;
-      padding: 8px 24px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #2471a3;
-      cursor: pointer;
-      transition: all .2s;
-    }
-    .tbl-toggle button:hover { background: #d6eaf8; }
-    .tbl-wrap {
-      margin-top: 14px;
-      max-height: 360px;
-      overflow-y: auto;
-      border-radius: 10px;
-      border: 1px solid #e1e8ef;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    thead th {
-      background: #edf2f7;
-      color: #2c3e50;
-      padding: 10px 8px;
-      position: sticky;
-      top: 0;
-      z-index: 1;
-      border-bottom: 2px solid #d5dce6;
-    }
-    thead th:first-child { text-align: center; }
-    tbody td {
-      padding: 8px;
-      text-align: right;
-      border-bottom: 1px solid #edf2f7;
-      color: #3a5060;
-    }
-    tbody td:first-child { text-align: center; font-weight: 600; color: #1a5276; }
-    tbody tr:hover { background: #f7f9fb; }
-    tfoot td {
-      padding: 10px 8px;
-      text-align: right;
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      color: var(--brand);
+      text-decoration: none;
+      font-size: 14px;
       font-weight: 700;
-      color: #1a5276;
-      border-top: 2px solid #d5dce6;
-      background: #f7f9fb;
     }
-    tfoot td:first-child { text-align: center; }
 
-    .error-msg {
-      display: none;
-      background: #fdedec;
-      border: 1px solid #f5b7b1;
-      color: #c0392b;
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 13px;
-      margin-top: 16px;
-      text-align: center;
+    .back-link:hover { text-decoration: underline; }
+
+    @media (max-width: 980px) {
+      .masthead, .content { padding-right: 32px; padding-left: 32px; }
+      .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    .error-msg.show { display: block; }
+
+    @media (max-width: 560px) {
+      main { width: min(100% - 24px, 1180px); padding: 24px 0; }
+      .masthead { padding: 34px 20px 28px; }
+      .content { padding: 26px 18px 32px; }
+      .label { font-size: 13px; }
+      .subtitle { font-size: 15px; }
+      .tool-grid { grid-template-columns: 1fr; gap: 12px; }
+      .tool-button { min-height: 92px; padding: 18px; }
+      .tool-name { font-size: 17px; }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="header">
-      <h1>🏠 按揭贷款计算器</h1>
-      <p>输入贷款信息，一键计算月供与总利息</p>
-    </div>
+  <main>
+    <section class="home" aria-labelledby="page-title">
+      <header class="masthead">
+        <span class="label">内部投资测算平台</span>
+        <h1 id="page-title">浙江汇盈电子有限公司内部投资测算工具集</h1>
+        <p class="subtitle">集中入口，快速进入各类投资测算、评估与分析工具。</p>
+      </header>
 
-    <div class="body">
-      <div class="field">
-        <label><span class="icon icon-blue">💰</span>贷款总额</label>
-        <input type="number" id="principal" value="100" min="1" max="10000" step="1" placeholder="请输入贷款总额（万元）">
+      <div class="content">
+        <nav class="tool-grid" aria-label="投资测算子工具">
+          <a class="tool-button" href="irr.html">
+            <span class="tool-index">01</span>
+            <span class="tool-name">IRR 计算器</span>
+          </a>
+          <a class="tool-button" href="ajdk.html">
+            <span class="tool-index">02</span>
+            <span class="tool-name">按揭贷款计算</span>
+          </a>
+          <a class="tool-button" href="tool-03.html">
+            <span class="tool-index">03</span>
+            <span class="tool-name">工具三</span>
+          </a>
+          <a class="tool-button" href="tool-04.html">
+            <span class="tool-index">04</span>
+            <span class="tool-name">工具四</span>
+          </a>
+          <a class="tool-button" href="tool-05.html">
+            <span class="tool-index">05</span>
+            <span class="tool-name">工具五</span>
+          </a>
+          <a class="tool-button" href="tool-06.html">
+            <span class="tool-index">06</span>
+            <span class="tool-name">工具六</span>
+          </a>
+          <a class="tool-button" href="tool-07.html">
+            <span class="tool-index">07</span>
+            <span class="tool-name">工具七</span>
+          </a>
+          <a class="tool-button" href="tool-08.html">
+            <span class="tool-index">08</span>
+            <span class="tool-name">工具八</span>
+          </a>
+          <a class="tool-button" href="tool-09.html">
+            <span class="tool-index">09</span>
+            <span class="tool-name">工具九</span>
+          </a>
+          <a class="tool-button" href="tool-10.html">
+            <span class="tool-index">10</span>
+            <span class="tool-name">工具十</span>
+          </a>
+        </nav>
       </div>
-
-      <div class="field">
-        <label><span class="icon icon-green">📊</span>年利率</label>
-        <input type="number" id="rate" value="3.85" min="0.01" max="30" step="0.01" placeholder="请输入年利率（%）">
-      </div>
-
-      <div class="field">
-        <label><span class="icon icon-orange">📅</span>贷款期限</label>
-        <div class="range-row">
-          <input type="range" id="yearsSlider" min="1" max="30" value="30">
-          <div class="range-val" id="yearsVal">30 <small>年</small></div>
-        </div>
-      </div>
-
-      <div class="field">
-        <label><span class="icon icon-purple">🔄</span>还款方式</label>
-        <div class="method-row">
-          <div class="method-btn active" data-method="equal_payment" onclick="setMethod('equal_payment',this)">等额本息</div>
-          <div class="method-btn" data-method="equal_principal" onclick="setMethod('equal_principal',this)">等额本金</div>
-        </div>
-      </div>
-
-      <button class="calc-btn" onclick="calc()">开 始 计 算</button>
-      <div class="error-msg" id="errMsg"></div>
-    </div>
-
-    <div class="result-panel" id="resultPanel">
-      <div class="result-divider"></div>
-      <div class="result-title">📋 计算结果</div>
-
-      <div class="summary-cards">
-        <div class="s-card">
-          <div class="sl">每月还款</div>
-          <div class="sv" id="r_month">-</div>
-        </div>
-        <div class="s-card highlight">
-          <div class="sl">还款总额</div>
-          <div class="sv" id="r_total">-</div>
-        </div>
-        <div class="s-card highlight2">
-          <div class="sl">支付利息</div>
-          <div class="sv" id="r_interest">-</div>
-        </div>
-        <div class="s-card">
-          <div class="sl">还款总期数</div>
-          <div class="sv" id="r_months">-</div>
-        </div>
-      </div>
-
-      <div class="chart-row">
-        <div class="donut-wrap">
-          <svg viewBox="0 0 42 42">
-            <circle cx="21" cy="21" r="15.91549430918954" fill="none" stroke="#e4eaf0" stroke-width="4"/>
-            <circle id="donutPrin" cx="21" cy="21" r="15.91549430918954" fill="none" stroke="#2471a3" stroke-width="4" stroke-dasharray="0 100" stroke-dashoffset="25" stroke-linecap="round"/>
-            <circle id="donutInt" cx="21" cy="21" r="15.91549430918954" fill="none" stroke="#e67e22" stroke-width="4" stroke-dasharray="0 100" stroke-dashoffset="25" stroke-linecap="round"/>
-          </svg>
-          <div class="donut-center"><strong>占比</strong>本金 vs 利息</div>
-        </div>
-        <div class="legend">
-          <div class="legend-item"><span class="legend-dot" style="background:#2471a3"></span> 贷款本金</div>
-          <div class="legend-item"><span class="legend-dot" style="background:#e67e22"></span> 支付利息</div>
-          <div class="legend-item"><span class="legend-dot" style="background:#e4eaf0"></span> 未覆盖区域</div>
-        </div>
-      </div>
-
-      <div class="tbl-toggle">
-        <button id="tblBtn" onclick="toggleTable()">📄 展开还款明细</button>
-      </div>
-      <div id="tblArea" style="display:none;">
-        <div class="tbl-wrap">
-          <table id="tbl">
-            <thead><tr><th>期数</th><th>月还款(万)</th><th>还本(万)</th><th>还息(万)</th><th>剩余(万)</th></tr></thead>
-            <tbody></tbody>
-            <tfoot><tr><td>合计</td><td id="ft_pay"></td><td id="ft_prin"></td><td id="ft_int"></td><td>-</td></tr></tfoot>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-<script>
-let currentMethod = 'equal_payment';
-
-function setMethod(m, el){
-  currentMethod = m;
-  document.querySelectorAll('.method-btn').forEach(b=>b.classList.remove('active'));
-  el.classList.add('active');
-}
-
-// 年限滑块联动
-const slider = document.getElementById('yearsSlider');
-const valDiv = document.getElementById('yearsVal');
-slider.addEventListener('input', ()=>{ valDiv.innerHTML = slider.value + ' <small>年</small>'; });
-
-function fmt2(n){ return n.toFixed(2); }
-function fmtWan(n){ return (n/10000).toFixed(2); }
-
-function showError(msg){
-  const el = document.getElementById('errMsg');
-  el.textContent = msg;
-  el.classList.add('show');
-  document.getElementById('resultPanel').classList.remove('show');
-}
-
-function calc(){
-  document.getElementById('errMsg').classList.remove('show');
-  const Pwan = parseFloat(document.getElementById('principal').value);
-  const rate = parseFloat(document.getElementById('rate').value);
-  const Y    = parseInt(document.getElementById('yearsSlider').value);
-
-  if(!Pwan || Pwan<=0 || isNaN(Pwan)){ showError('请输入有效的贷款总额（万元）'); return; }
-  if(!rate || rate<=0 || isNaN(rate)){ showError('请输入有效的年利率（%）'); return; }
-  if(!Y || Y<1 || Y>30){ showError('贷款期限为 1-30 年'); return; }
-
-  const P = Pwan * 10000;
-  const r = rate / 100 / 12;
-  const n = Y * 12;
-
-  let schedule = [];
-  let totalInterest = 0;
-  let firstMonth = 0, lastMonth = 0;
-
-  if(currentMethod === 'equal_payment'){
-    // 等额本息
-    const M = P * r * Math.pow(1+r,n) / (Math.pow(1+r,n)-1);
-    let remain = P;
-    for(let i=1;i<=n;i++){
-      const intPay = remain * r;
-      const prinPay = M - intPay;
-      remain -= prinPay;
-      if(i===1) firstMonth = M;
-      totalInterest += intPay;
-      schedule.push({month:i, payment:M, principal:prinPay, interest:intPay, remain:Math.max(remain,0)});
-    }
-    lastMonth = firstMonth;
-  } else {
-    // 等额本金
-    const prinPay = P / n;
-    let remain = P;
-    for(let i=1;i<=n;i++){
-      const intPay = remain * r;
-      const M = prinPay + intPay;
-      remain -= prinPay;
-      if(i===1) firstMonth = M;
-      lastMonth = M;
-      totalInterest += intPay;
-      schedule.push({month:i, payment:M, principal:prinPay, interest:intPay, remain:Math.max(remain,0)});
-    }
-  }
-
-  const total = P + totalInterest;
-
-  // 更新结果卡片
-  if(currentMethod==='equal_payment'){
-    document.getElementById('r_month').innerHTML = fmt2(firstMonth) + ' 元';
-  } else {
-    document.getElementById('r_month').innerHTML = fmt2(firstMonth)+' ~ '+fmt2(lastMonth)+' 元';
-  }
-  document.getElementById('r_total').innerHTML = fmt2(total) + ' 元';
-  document.getElementById('r_interest').innerHTML = fmt2(totalInterest) + ' 元';
-  document.getElementById('r_months').textContent = n + ' 期 (' + Y + ' 年)';
-
-  // 甜甜圈占比
-  const pctPrin = P / total * 100;
-  const pctInt  = totalInterest / total * 100;
-  document.getElementById('donutPrin').setAttribute('stroke-dasharray', pctPrin+' '+ (100-pctPrin));
-  document.getElementById('donutInt').setAttribute('stroke-dasharray', pctInt+' '+(100-pctInt));
-  document.getElementById('donutInt').setAttribute('stroke-dashoffset', (25 - pctPrin));
-
-  // 表格
-  const tbody = document.querySelector('#tbl tbody');
-  tbody.innerHTML = '';
-  let sumPay=0, sumPrin=0, sumInt=0;
-  for(const s of schedule){
-    sumPay += s.payment;
-    sumPrin += s.principal;
-    sumInt  += s.interest;
-    const tr = document.createElement('tr');
-    tr.innerHTML = '<td>'+s.month+'</td><td>'+fmtWan(s.payment)+'</td><td>'+fmtWan(s.principal)+'</td><td>'+fmtWan(s.interest)+'</td><td>'+fmtWan(s.remain)+'</td>';
-    tbody.appendChild(tr);
-  }
-  document.getElementById('ft_pay').textContent = fmtWan(sumPay);
-  document.getElementById('ft_prin').textContent = fmtWan(sumPrin);
-  document.getElementById('ft_int').textContent  = fmtWan(sumInt);
-
-  // 显示结果面板
-  document.getElementById('resultPanel').classList.add('show');
-  document.getElementById('tblArea').style.display = 'none';
-  document.getElementById('tblBtn').textContent = '📄 展开还款明细';
-}
-
-function toggleTable(){
-  const area = document.getElementById('tblArea');
-  const btn  = document.getElementById('tblBtn');
-  if(area.style.display==='none'){
-    area.style.display = 'block';
-    btn.textContent = '📄 收起还款明细';
-  } else {
-    area.style.display = 'none';
-    btn.textContent = '📄 展开还款明细';
-  }
-}
-
-// 页面加载自动算一次
-calc();
-</script>
+    </section>
+  </main>
 </body>
 </html>

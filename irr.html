@@ -1,0 +1,721 @@
+<!doctype html><html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>浙江汇盈电子项目投资 IRR 计算器</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --ink: #15202b;
+      --muted: #64748b;
+      --line: #d9e2ec;
+      --blue: #1d4ed8;
+      --cyan: #0891b2;
+      --green: #16875f;
+      --amber: #b86b00;
+      --red: #c83349;
+      --soft-blue: #eaf2ff;
+      --soft-green: #e8f7ef;
+      --soft-amber: #fff3dc;
+      --shadow: 0 18px 48px rgba(30, 41, 59, .10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(120deg, rgba(29, 78, 216, .12), transparent 38%),
+        linear-gradient(280deg, rgba(8, 145, 178, .13), transparent 42%),
+        var(--bg);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input { font: inherit; }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 30px 0 42px;
+    }
+
+    .back-bar {
+      margin-bottom: 16px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: #0f766e;
+      background: #fff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(30, 41, 59, .06);
+      transition: background-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .back-link:hover {
+      background: #f0faf9;
+      box-shadow: 0 8px 18px rgba(15, 118, 110, .12);
+    }
+
+    header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(30px, 4.8vw, 48px);
+      line-height: 1.08;
+      font-weight: 900;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--ink);
+      background: #fff;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(30, 41, 59, .06);
+      font-weight: 700;
+    }
+
+    .btn.primary {
+      color: #fff;
+      border-color: var(--blue);
+      background: var(--blue);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(300px, 380px) 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid rgba(217, 226, 236, .92);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .inputs {
+      padding: 18px;
+      position: sticky;
+      top: 16px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.3;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 7px;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .unit {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .control {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      min-height: 44px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .control input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      padding: 11px 12px;
+      color: var(--ink);
+      background: transparent;
+    }
+
+    .suffix {
+      min-height: 44px;
+      padding: 0 12px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      border-left: 1px solid var(--line);
+      background: #f8fafc;
+      white-space: nowrap;
+    }
+
+    .results { display: grid; gap: 18px; }
+
+    .summary { padding: 18px; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .metric {
+      min-height: 112px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #fff;
+    }
+
+    .metric:nth-child(1) { background: var(--soft-blue); border-color: #c7d9ff; }
+    .metric:nth-child(2) { background: var(--soft-green); border-color: #bde7d1; }
+    .metric:nth-child(3) { background: var(--soft-amber); border-color: #ffdba0; }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .metric strong {
+      font-size: clamp(20px, 2.4vw, 28px);
+      line-height: 1.1;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status {
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #c7d9ff;
+      color: #183b75;
+      background: #f0f6ff;
+      line-height: 1.6;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+
+    .cashflow-panel { overflow: hidden; }
+
+    .cashflow-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .cashflow-list {
+      padding: 14px 18px 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .cashflow-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 110px;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid #e5edf5;
+      border-radius: 8px;
+      background: #fbfdff;
+    }
+
+    .year-label { color: #334155; font-weight: 900; }
+
+    .cashflow-row input {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 10px;
+      outline: 0;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .present-value {
+      color: var(--muted);
+      text-align: right;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .chart-panel { padding: 18px; }
+
+    .chart {
+      height: 210px;
+      display: grid;
+      grid-template-columns: repeat(var(--bars), minmax(22px, 1fr));
+      gap: 8px;
+      align-items: end;
+      padding: 16px 0 0;
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .bar-wrap {
+      height: 174px;
+      display: flex;
+      align-items: end;
+      justify-content: center;
+      position: relative;
+    }
+
+    .bar {
+      width: min(44px, 78%);
+      min-height: 4px;
+      border-radius: 6px 6px 0 0;
+      background: var(--green);
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .12);
+    }
+
+    .bar.negative { background: var(--red); }
+
+    .bar-label {
+      margin-top: 8px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .note {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 940px) {
+      header, .layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+      .toolbar { justify-content: flex-start; }
+      .inputs { position: static; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 620px) {
+      .app { width: min(100% - 20px, 1180px); padding-top: 20px; }
+      .toolbar, .cashflow-head { display: grid; justify-content: stretch; }
+      .btn { width: 100%; }
+      .metrics, .cashflow-row { grid-template-columns: 1fr; }
+      .present-value, .cashflow-row input { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="back-bar">
+      <a class="back-link" href="index.html">← 返回工具集首页</a>
+    </div>
+
+    <header>
+      <div>
+        <h1>浙江汇盈电子项目投资 IRR 计算器</h1>
+        <p class="lead">录入初始投入金额、项目年限和每年净现金流，自动测算内部收益率、净现值和静态回收期。</p>
+      </div>
+      <div class="toolbar" aria-label="操作">
+        <button class="btn" id="sampleBtn" type="button">示例数据</button>
+        <button class="btn" id="resetBtn" type="button">重置</button>
+        <button class="btn primary" id="exportBtn" type="button">导出 CSV</button>
+      </div>
+    </header>
+
+    <section class="layout">
+      <form class="panel inputs" id="irrForm">
+        <div class="section-title">
+          <h2>基础参数</h2>
+          <span class="hint">金额单位：万元</span>
+        </div>
+
+        <div class="field">
+          <label for="orgName">单位名称 <span class="unit">可修改</span></label>
+          <div class="control">
+            <input id="orgName" type="text" value="某某单位" autocomplete="off">
+            <span class="suffix">名称</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="initialInvestment">初始投入金额 <span class="unit">万元</span></label>
+          <div class="control">
+            <input id="initialInvestment" type="number" min="0" step="1" value="1000" inputmode="decimal">
+            <span class="suffix">万元</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="years">项目年限 <span class="unit">年</span></label>
+          <div class="control">
+            <input id="years" type="number" min="1" max="40" step="1" value="8" inputmode="numeric">
+            <span class="suffix">年</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="discountRate">折现率 <span class="unit">用于 NPV</span></label>
+          <div class="control">
+            <input id="discountRate" type="number" min="-99" max="100" step="0.1" value="8" inputmode="decimal">
+            <span class="suffix">%</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="annualGrowth">现金流年增长率 <span class="unit">快速填充</span></label>
+          <div class="control">
+            <input id="annualGrowth" type="number" min="-90" max="200" step="0.1" value="3" inputmode="decimal">
+            <span class="suffix">%</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="baseCashflow">首年净现金流 <span class="unit">快速填充</span></label>
+          <div class="control">
+            <input id="baseCashflow" type="number" step="1" value="180" inputmode="decimal">
+            <span class="suffix">万元</span>
+          </div>
+        </div>
+
+        <button class="btn primary" id="fillBtn" type="button" style="width:100%;">按增长率填充现金流</button>
+        <p class="note">IRR 为使净现值等于 0 的折现率。若现金流不存在有效正负变号，可能无法计算出有效 IRR。</p>
+      </form>
+
+      <div class="results">
+        <section class="panel summary">
+          <div class="section-title">
+            <h2 id="summaryTitle">某某单位项目测算结果</h2>
+            <span class="hint" id="cashflowHint">共 8 年</span>
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <span>IRR 内部收益率</span>
+              <strong id="irrValue">--</strong>
+            </div>
+            <div class="metric">
+              <span>NPV 净现值</span>
+              <strong id="npvValue">--</strong>
+            </div>
+            <div class="metric">
+              <span>静态回收期</span>
+              <strong id="paybackValue">--</strong>
+            </div>
+            <div class="metric">
+              <span>累计净收益</span>
+              <strong id="profitValue">--</strong>
+            </div>
+          </div>
+
+          <div class="status" id="statusText">请输入现金流后查看测算结果。</div>
+        </section>
+
+        <section class="panel cashflow-panel">
+          <div class="cashflow-head">
+            <div>
+              <h2>年度现金流</h2>
+              <span class="hint">填写每年项目产生的净现金流，收入为正，支出为负</span>
+            </div>
+          </div>
+          <div class="cashflow-list" id="cashflowList"></div>
+        </section>
+
+        <section class="panel chart-panel">
+          <div class="section-title">
+            <h2>现金流柱状图</h2>
+            <span class="hint">绿色为流入，红色为流出</span>
+          </div>
+          <div class="chart" id="chart" style="--bars: 8;"></div>
+          <p class="note">本工具用于项目财务初步测算，税费、融资成本、残值、补贴等请按实际情况计入各年度现金流。</p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const orgName = document.querySelector("#orgName");
+    const initialInvestment = document.querySelector("#initialInvestment");
+    const yearsInput = document.querySelector("#years");
+    const discountRate = document.querySelector("#discountRate");
+    const annualGrowth = document.querySelector("#annualGrowth");
+    const baseCashflow = document.querySelector("#baseCashflow");
+    const cashflowList = document.querySelector("#cashflowList");
+    const chart = document.querySelector("#chart");
+    const fillBtn = document.querySelector("#fillBtn");
+    const sampleBtn = document.querySelector("#sampleBtn");
+    const resetBtn = document.querySelector("#resetBtn");
+    const exportBtn = document.querySelector("#exportBtn");
+
+    const moneyFormatter = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 2 });
+
+    let cashflows = [];
+
+    function clampYears(value) {
+      return Math.max(1, Math.min(40, Math.round(Number(value) || 1)));
+    }
+
+    function fmtMoney(value) {
+      const prefix = value < 0 ? "-" : "";
+      return prefix + moneyFormatter.format(Math.abs(value)) + " 万元";
+    }
+
+    function fmtPercent(value) {
+      if (!Number.isFinite(value)) return "--";
+      return (value * 100).toFixed(2) + "%";
+    }
+
+    function syncYears() {
+      const years = clampYears(yearsInput.value);
+      yearsInput.value = years;
+      while (cashflows.length < years) cashflows.push(0);
+      cashflows = cashflows.slice(0, years);
+    }
+
+    function fillByGrowth() {
+      syncYears();
+      const base = Number(baseCashflow.value) || 0;
+      const growth = (Number(annualGrowth.value) || 0) / 100;
+      cashflows = cashflows.map((_, index) => Number((base * Math.pow(1 + growth, index)).toFixed(2)));
+      render();
+    }
+
+    function getProjectCashflows() {
+      return [-(Number(initialInvestment.value) || 0), ...cashflows].map(value => value * 10000);
+    }
+
+    function npv(rate, flows) {
+      return flows.reduce((sum, value, index) => sum + value / Math.pow(1 + rate, index), 0);
+    }
+
+    function calculateIrr(flows) {
+      const hasPositive = flows.some(value => value > 0);
+      const hasNegative = flows.some(value => value < 0);
+      if (!hasPositive || !hasNegative) return NaN;
+
+      let low = -0.9999;
+      let high = 10;
+      let lowValue = npv(low, flows);
+      let highValue = npv(high, flows);
+
+      for (let i = 0; i < 80 && lowValue * highValue > 0; i++) {
+        high *= 2;
+        highValue = npv(high, flows);
+      }
+
+      if (!Number.isFinite(lowValue) || !Number.isFinite(highValue) || lowValue * highValue > 0) return NaN;
+
+      for (let i = 0; i < 120; i++) {
+        const mid = (low + high) / 2;
+        const midValue = npv(mid, flows);
+        if (Math.abs(midValue) < 0.0001) return mid;
+        if (lowValue * midValue <= 0) {
+          high = mid;
+          highValue = midValue;
+        } else {
+          low = mid;
+          lowValue = midValue;
+        }
+      }
+      return (low + high) / 2;
+    }
+
+    function calculatePayback() {
+      const investment = Number(initialInvestment.value) || 0;
+      if (investment <= 0) return 0;
+      let cumulative = -investment;
+      for (let i = 0; i < cashflows.length; i++) {
+        const previous = cumulative;
+        cumulative += cashflows[i];
+        if (cumulative >= 0) {
+          const currentFlow = cashflows[i];
+          if (currentFlow <= 0) return NaN;
+          const fraction = Math.abs(previous) / currentFlow;
+          return i + fraction;
+        }
+      }
+      return NaN;
+    }
+
+    function renderCashflowInputs() {
+      cashflowList.innerHTML = cashflows.map((value, index) => {
+        const rate = (Number(discountRate.value) || 0) / 100;
+        const presentValue = value / Math.pow(1 + rate, index + 1);
+        return '<div class="cashflow-row">' +
+          '<div class="year-label">第 ' + (index + 1) + ' 年</div>' +
+          '<input type="number" step="1" value="' + value + '" data-index="' + index + '" inputmode="decimal" aria-label="第 ' + (index + 1) + ' 年净现金流">' +
+          '<div class="present-value">现值 ' + fmtMoney(presentValue) + '</div>' +
+          '</div>';
+      }).join("");
+    }
+
+    function renderChart() {
+      const values = [-(Number(initialInvestment.value) || 0), ...cashflows];
+      const maxAbs = Math.max(...values.map(value => Math.abs(value)), 1);
+      chart.style.setProperty("--bars", values.length);
+      chart.innerHTML = values.map((value, index) => {
+        const height = Math.max(4, Math.abs(value) / maxAbs * 100);
+        const label = index === 0 ? "初始" : index + "年";
+        return '<div>' +
+          '<div class="bar-wrap" title="' + label + ': ' + fmtMoney(value) + '">' +
+          '<div class="bar ' + (value < 0 ? "negative" : "") + '" style="height:' + height + '%"></div>' +
+          '</div>' +
+          '<div class="bar-label">' + label + '</div>' +
+          '</div>';
+      }).join("");
+    }
+
+    function render() {
+      syncYears();
+      const flows = getProjectCashflows();
+      const irr = calculateIrr(flows);
+      const rate = (Number(discountRate.value) || 0) / 100;
+      const npvValue = npv(rate, flows) / 10000;
+      const payback = calculatePayback();
+      const totalInflow = cashflows.reduce((sum, value) => sum + value, 0);
+      const profit = totalInflow - (Number(initialInvestment.value) || 0);
+      const name = orgName.value.trim() || "某某单位";
+
+      document.querySelector("#summaryTitle").textContent = name + "项目测算结果";
+      document.title = "浙江汇盈电子";
+      document.querySelector("#cashflowHint").textContent = "共 " + cashflows.length + " 年";
+      document.querySelector("#irrValue").textContent = Number.isFinite(irr) ? fmtPercent(irr) : "--";
+      document.querySelector("#npvValue").textContent = fmtMoney(npvValue);
+      document.querySelector("#paybackValue").textContent = Number.isFinite(payback) ? payback.toFixed(2) + " 年" : "未回收";
+      document.querySelector("#profitValue").textContent = fmtMoney(profit);
+
+      const status = document.querySelector("#statusText");
+      if (!Number.isFinite(irr)) {
+        status.textContent = "当前现金流无法计算有效 IRR，请确认初始投入为负向投入，且未来现金流中存在足够的正向回款。";
+        status.style.borderColor = "#ffd1d6";
+        status.style.background = "#fff1f3";
+        status.style.color = "#8d1f2f";
+      } else if (irr > rate) {
+        status.textContent = "IRR 高于 " + Number(discountRate.value || 0).toFixed(2) + "% 的折现率，按当前现金流测算项目具备正向财务吸引力。";
+        status.style.borderColor = "#bde7d1";
+        status.style.background = "#edf9f2";
+        status.style.color = "#14583f";
+      } else {
+        status.textContent = "IRR 未高于 " + Number(discountRate.value || 0).toFixed(2) + "% 的折现率，建议复核收益、成本或项目周期假设。";
+        status.style.borderColor = "#ffdba0";
+        status.style.background = "#fff7e8";
+        status.style.color = "#7a4a00";
+      }
+
+      renderCashflowInputs();
+      renderChart();
+    }
+
+    function exportCsv() {
+      const rows = [["年度", "现金流(万元)"]];
+      rows.push(["初始投入", -(Number(initialInvestment.value) || 0)]);
+      cashflows.forEach((value, index) => rows.push(["第" + (index + 1) + "年", value]));
+      const csv = "\ufeff" + rows.map(row => row.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = (orgName.value.trim() || "某某单位") + "IRR现金流.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    cashflowList.addEventListener("input", event => {
+      const input = event.target.closest("input[data-index]");
+      if (!input) return;
+      cashflows[Number(input.dataset.index)] = Number(input.value) || 0;
+      render();
+    });
+
+    [orgName, initialInvestment, yearsInput, discountRate].forEach(input => {
+      input.addEventListener("input", render);
+      input.addEventListener("change", render);
+    });
+
+    fillBtn.addEventListener("click", fillByGrowth);
+    sampleBtn.addEventListener("click", () => {
+      orgName.value = "某某单位";
+      initialInvestment.value = 1000;
+      yearsInput.value = 8;
+      discountRate.value = 8;
+      annualGrowth.value = 3;
+      baseCashflow.value = 180;
+      fillByGrowth();
+    });
+    resetBtn.addEventListener("click", () => {
+      orgName.value = "某某单位";
+      initialInvestment.value = 0;
+      yearsInput.value = 5;
+      discountRate.value = 8;
+      annualGrowth.value = 0;
+      baseCashflow.value = 0;
+      cashflows = Array(5).fill(0);
+      render();
+    });
+    exportBtn.addEventListener("click", exportCsv);
+
+    fillByGrowth();
+  </script>
+</body>
+</html>
